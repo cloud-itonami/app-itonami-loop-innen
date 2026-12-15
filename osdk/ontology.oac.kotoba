@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-loop-innen
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.loopinnenobservation.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-loop-innen")
+  (:iri-base "https://itonami.cloud/ns/loop-innen-observation#")
+
+  (class :loop-innen-observation/DependencyEntity
+    (:extends [:kotoba/Resource])
+    (:implements [:loop-innen-observation/DomainGovernedArtifact])
+    (:primary-key :loop-innen-observation/entityId)
+    (:required [:loop-innen-observation/entityId :loop-innen-observation/entityLabel :loop-innen-observation/entityCategory :loop-innen-observation/firstObserved :loop-innen-observation/observationCount :loop-innen-observation/contractId :loop-innen-observation/eventId])
+    (:invariant "Every DependencyEntity must have at least one ContractRecord or EventObservation linked to it; orphan entities with no evidence are rejected")
+    (:meaning "Represents a node in the sourced dependency graph over human history."))
+
+  (class :loop-innen-observation/ContractRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:loop-innen-observation/DomainGovernedArtifact])
+    (:primary-key :loop-innen-observation/contractId)
+    (:required [:loop-innen-observation/contractId :loop-innen-observation/contractSummary :loop-innen-observation/bindingStrength :loop-innen-observation/sourceCorpusDate :loop-innen-observation/isVerified :loop-innen-observation/entityId])
+    (:invariant "A ContractRecord must reference exactly two distinct DependencyEntity instances; self-referencing contracts are invalid.")
+    (:meaning "Encodes a binding or obligation relationship between dependency entities."))
+
+  (class :loop-innen-observation/EventObservation
+    (:extends [:kotoba/Resource])
+    (:implements [:loop-innen-observation/DomainGovernedArtifact])
+    (:primary-key :loop-innen-observation/eventId)
+    (:required [:loop-innen-observation/eventId :loop-innen-observation/eventDescription :loop-innen-observation/eventTimestamp :loop-innen-observation/sourceCorpusFile :loop-innen-observation/confidenceScore :loop-innen-observation/incidentId])
+    (:invariant "EventObservation.eventTimestamp must not be later than the current ledger cycle timestamp; future-dated events are rejected.")
+    (:meaning "Captures a discrete historical event extracted from observation corpora."))
+
+  (class :loop-innen-observation/IncidentRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:loop-innen-observation/DomainGovernedArtifact])
+    (:primary-key :loop-innen-observation/incidentId)
+    (:required [:loop-innen-observation/incidentId :loop-innen-observation/incidentSeverity :loop-innen-observation/cascadeDepth :loop-innen-observation/detectedAt :loop-innen-observation/isResolved])
+    (:invariant "An IncidentRecord must be linked to at least one EventObservation; incidents without triggering evidence are invalid.")
+    (:meaning "Flags anomalies detected during the evaluate phase of the observation loop."))
+
+  (class :loop-innen-observation/LedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:loop-innen-observation/DomainGovernedArtifact])
+    (:primary-key :loop-innen-observation/ledgerEntryId)
+    (:required [:loop-innen-observation/ledgerEntryId :loop-innen-observation/cycleTimestamp :loop-innen-observation/corporaIngested :loop-innen-observation/entitiesTouched :loop-innen-observation/reportSummary])
+    (:invariant "LedgerEntry entries are strictly append-only; no existing entry may be modified or deleted once written.")
+    (:meaning "Serves as the append-only evidence record for each full observation cycle."))
+
+  (class :loop-innen-observation/WorkspaceSnapshot
+    (:extends [:kotoba/Resource])
+    (:implements [:loop-innen-observation/DomainGovernedArtifact])
+    (:primary-key :loop-innen-observation/snapshotId)
+    (:required [:loop-innen-observation/snapshotId :loop-innen-observation/snapshotDate :loop-innen-observation/snapshotLabel :loop-innen-observation/changeCount :loop-innen-observation/isBaseline :loop-innen-observation/ledgerEntryId])
+    (:invariant "Snapshots must be ordered by snapshotDate with no gaps; each snapshot must be temporally adjacent to the previous one.")
+    (:meaning "Provides a point-in-time view of the workspace for historical slicing."))
+
+  (relation :loop-innen-observation/entityHasContract
+    (:from :loop-innen-observation/DependencyEntity)
+    (:to :loop-innen-observation/ContractRecord)
+    (:foreign-key :loop-innen-observation/entityId))
+
+  (relation :loop-innen-observation/contractInvolvesEntity
+    (:from :loop-innen-observation/ContractRecord)
+    (:to :loop-innen-observation/DependencyEntity)
+    (:foreign-key :loop-innen-observation/contractId))
+
+  (relation :loop-innen-observation/eventConcernsEntity
+    (:from :loop-innen-observation/EventObservation)
+    (:to :loop-innen-observation/DependencyEntity)
+    (:foreign-key :loop-innen-observation/eventId))
+
+  (relation :loop-innen-observation/incidentTriggeredByEvent
+    (:from :loop-innen-observation/IncidentRecord)
+    (:to :loop-innen-observation/EventObservation)
+    (:foreign-key :loop-innen-observation/incidentId))
+
+  (relation :loop-innen-observation/ledgerEntryCoversSnapshot
+    (:from :loop-innen-observation/LedgerEntry)
+    (:to :loop-innen-observation/WorkspaceSnapshot)
+    (:foreign-key :loop-innen-observation/ledgerEntryId))
+
+  (action :loop-innen-observation/ingest-corpus-observation
+    (:target :loop-innen-observation/EventObservation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new EventObservation record from a parsed corpus file entry, recording the source file and confidence score."))
+
+  (action :loop-innen-observation/register-dependency-entity
+    (:target :loop-innen-observation/DependencyEntity)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new dependency entity node in the graph when it is first referenced by corpus evidence."))
+
+  (action :loop-innen-observation/flag-incident-from-evaluation
+    (:target :loop-innen-observation/IncidentRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates an IncidentRecord when the innen scoring phase detects a criticality, cascade, or cycle anomaly."))
+
+  (action :loop-innen-observation/append-ledger-entry
+    (:target :loop-innen-observation/LedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends a new entry to the evidence ledger after a complete observe-evaluate-decide-act cycle."))
+
+  (action :loop-innen-observation/capture-workspace-snapshot
+    (:target :loop-innen-observation/WorkspaceSnapshot)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a point-in-time workspace snapshot to support historical slicing and change tracking."))
+
+)

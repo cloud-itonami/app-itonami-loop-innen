@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-loop-innen-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiLoopInnen",
+  "ontologySha256": "2609b1dde9fb15ca857eeb43a2157f699ccc9dcad3845224c2456cfb070c9139",
+  "ontologyMetadataSha256": "8ce9d536e891396ed71a7de8e3e88f0ac7e78fdbb709f60bae00bca232db0b6f",
+  "sdkTreeSha256": "ab27a0e3584c1884735dc8312752ca9b6f88789193e642bdb01882a65b77c615",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "2bcf894664977942987f816e2643105b4417359ad650a243977e7ddd568fc1f7"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "35b3ee63f74ab2d5296f877999c606c9f1b20d32304a3abd015ad3f577e3f29a"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "10e22675052b015e52cb380bea1437c7d5bdc0546ed60f620f1f429a216531e4"
+    },
+    {
+      "path": "sdk/ontology/actions/appendLedgerEntry.ts",
+      "sha256": "f279aab8366c6e7b90bfd2d1f8afd940fe4f485ed3e9c35a359a1045d36be79c"
+    },
+    {
+      "path": "sdk/ontology/actions/captureWorkspaceSnapshot.ts",
+      "sha256": "921ce8b7d91eaaf5cce26a310041bd21187c0c38539aeef832eab8f4bb54801a"
+    },
+    {
+      "path": "sdk/ontology/actions/flagIncidentFromEvaluation.ts",
+      "sha256": "697d3570cc56f08ee3147a71057792b69fe032e7cb41bc9f8abc3670faff7f43"
+    },
+    {
+      "path": "sdk/ontology/actions/ingestCorpusObservation.ts",
+      "sha256": "d59f6f63a9ff1e65a2af7f48da302813446ee365bae8c6f5b01b65f04b6a6d97"
+    },
+    {
+      "path": "sdk/ontology/actions/registerDependencyEntity.ts",
+      "sha256": "2ae24b0cf67321a4a06f029901fd6f332714cc1a5f8fdf13bb444d6a9eca37ed"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "dd94c817886f083b555cd9d1fea152440db5bc65e4ad251b0a29d9c23f41f7b8"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "5a8636a2ccb353e94009c8750b91aaad8ae4548fb6d20acb64f41fd4a381cca1"
+    },
+    {
+      "path": "sdk/ontology/objects/ContractRecord.ts",
+      "sha256": "2818142eac5b2487a8728721c6467e12a1221e3229e1ad4d36f32a1142279b86"
+    },
+    {
+      "path": "sdk/ontology/objects/DependencyEntity.ts",
+      "sha256": "cc0bfd91865a890a1343d0e7e89f794b4dbd8f60ee84b135e204397c615700ed"
+    },
+    {
+      "path": "sdk/ontology/objects/EventObservation.ts",
+      "sha256": "9e1710159f78a23ab96a81b5b4ee42edfe59157ad911ea1a578aeafaccc1e67b"
+    },
+    {
+      "path": "sdk/ontology/objects/IncidentRecord.ts",
+      "sha256": "6f2e27ed4264ee22543a47afeab2df8cada363134d7709debf7df1c9a9a5dc62"
+    },
+    {
+      "path": "sdk/ontology/objects/LedgerEntry.ts",
+      "sha256": "5a413726461cb6d079c83de26a6abaa4750d0a1e53685d285a82c5890761c68b"
+    },
+    {
+      "path": "sdk/ontology/objects/WorkspaceSnapshot.ts",
+      "sha256": "22d6c9ae4d0c403f57d55ed39c1f37ece7b142ee1ab36a4eb07bbaac88eea497"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
