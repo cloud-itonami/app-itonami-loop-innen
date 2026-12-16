@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-loop-innen under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,22 +128,26 @@ export const objDependencyEntity = defineObject({
   apiName: "DependencyEntity",
   displayName: "Dependency Entity",
   pluralDisplayName: "Dependency Entitys",
-  description: "A node in the sourced dependency graph representing an entity whose contracts and events are tracked over historical time.",
+  description: "A sourced record of a dependency observed over human history, scored by innen for criticality, cascade, concentration, and cycles.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    entityLabel: str(),
-    entityCategory: str(),
-    firstObserved: ts(),
-    observationCount: int(),
-    contractId: str(),
-    eventId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    entityName: str(),
+    sourceCorpus: str(),
+    criticalityScore: dbl(),
+    cascadeDepth: int(),
+    concentrationRatio: dbl(),
+    hasCycle: bool(),
+    snapshotId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -109,21 +157,25 @@ export const objContractRecord = defineObject({
   apiName: "ContractRecord",
   displayName: "Contract Record",
   pluralDisplayName: "Contract Records",
-  description: "A formal or informal agreement, obligation, or binding relationship between two dependency entities, sourced from corpus evidence.",
+  description: "A record of a contractual or formal agreement between dependency entities, tracked as evidence in the observation loop.",
   primaryKeyPropertyApiName: "contractId",
   titlePropertyApiName: "contractId",
   implementsInterfaces: interfaceMapping,
   properties: {
     contractId: str(),
-    contractSummary: str(),
+    contractTitle: str(),
+    sourceCorpus: str(),
     bindingStrength: dbl(),
-    sourceCorpusDate: ts(),
-    isVerified: bool(),
+    isEnforceable: bool(),
+    signedAt: ts(),
     entityId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -133,21 +185,25 @@ export const objEventObservation = defineObject({
   apiName: "EventObservation",
   displayName: "Event Observation",
   pluralDisplayName: "Event Observations",
-  description: "A discrete event or occurrence captured from the observation corpora, representing a moment in the dependency history.",
-  primaryKeyPropertyApiName: "eventId",
-  titlePropertyApiName: "eventId",
+  description: "A single observed event extracted from a corpus, representing a point-in-time occurrence in the dependency history.",
+  primaryKeyPropertyApiName: "observationId",
+  titlePropertyApiName: "observationId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    eventId: str(),
+    observationId: str(),
     eventDescription: str(),
-    eventTimestamp: ts(),
-    sourceCorpusFile: str(),
+    sourceCorpus: str(),
+    observationDate: ts(),
+    ingestedAt: ts(),
     confidenceScore: dbl(),
-    incidentId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    entityId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -157,20 +213,25 @@ export const objIncidentRecord = defineObject({
   apiName: "IncidentRecord",
   displayName: "Incident Record",
   pluralDisplayName: "Incident Records",
-  description: "An anomaly, failure, or notable disruption in the dependency graph, flagged during the evaluate-decide cycle.",
+  description: "An incident flagged from evaluation of dependency observations, indicating a criticality breach or anomaly.",
   primaryKeyPropertyApiName: "incidentId",
   titlePropertyApiName: "incidentId",
   implementsInterfaces: interfaceMapping,
   properties: {
     incidentId: str(),
-    incidentSeverity: str(),
-    cascadeDepth: int(),
-    detectedAt: ts(),
+    incidentSummary: str(),
+    severityLevel: str(),
+    flaggedAt: ts(),
+    resolvedAt: ts(),
     isResolved: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    observationId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -180,20 +241,22 @@ export const objLedgerEntry = defineObject({
   apiName: "LedgerEntry",
   displayName: "Ledger Entry",
   pluralDisplayName: "Ledger Entrys",
-  description: "An append-only record in the loop-innen evidence ledger, capturing one full cycle of observe-evaluate-decide-act-record.",
+  description: "An append-only ledger line recording evidence of a loop cycle execution, ensuring immutable audit trail.",
   primaryKeyPropertyApiName: "ledgerEntryId",
   titlePropertyApiName: "ledgerEntryId",
   implementsInterfaces: interfaceMapping,
   properties: {
     ledgerEntryId: str(),
     cycleTimestamp: ts(),
-    corporaIngested: int(),
-    entitiesTouched: int(),
-    reportSummary: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    observationsProcessed: int(),
+    incidentsFlagged: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -203,28 +266,32 @@ export const objWorkspaceSnapshot = defineObject({
   apiName: "WorkspaceSnapshot",
   displayName: "Workspace Snapshot",
   pluralDisplayName: "Workspace Snapshots",
-  description: "A point-in-time capture of the workspace state, used to track changes across observation cycles and support historical slicing.",
+  description: "A point-in-time capture of the workspace state, used to track changes and enable historical slicing.",
   primaryKeyPropertyApiName: "snapshotId",
   titlePropertyApiName: "snapshotId",
   implementsInterfaces: interfaceMapping,
   properties: {
     snapshotId: str(),
     snapshotDate: ts(),
-    snapshotLabel: str(),
+    sourceCorpus: str(),
+    entityCount: int(),
     changeCount: int(),
     isBaseline: bool(),
     ledgerEntryId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkEntityHasContract = defineLink({
-  apiName: "entityHasContract",
+export const linkDependencyHasContract = defineLink({
+  apiName: "dependencyHasContract",
   one: {
     object: objDependencyEntity,
     metadata: {
@@ -237,92 +304,69 @@ export const linkEntityHasContract = defineLink({
   toMany: {
     object: objContractRecord,
     metadata: {
-      apiName: "entity",
-      displayName: "entity",
-      pluralDisplayName: "entity",
+      apiName: "dependency",
+      displayName: "dependency",
+      pluralDisplayName: "dependency",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkContractInvolvesEntity = defineLink({
-  apiName: "contractInvolvesEntity",
+export const linkDependencyObservedByEvent = defineLink({
+  apiName: "dependencyObservedByEvent",
   one: {
-    object: objContractRecord,
+    object: objDependencyEntity,
     metadata: {
-      apiName: "involvedEntities",
-      displayName: "involvedEntities",
-      pluralDisplayName: "involvedEntities",
+      apiName: "observations",
+      displayName: "observations",
+      pluralDisplayName: "observations",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objDependencyEntity,
+    object: objEventObservation,
     metadata: {
-      apiName: "contract",
-      displayName: "contract",
-      pluralDisplayName: "contract",
+      apiName: "dependency",
+      displayName: "dependency",
+      pluralDisplayName: "dependency",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "contractId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkEventConcernsEntity = defineLink({
-  apiName: "eventConcernsEntity",
+export const linkEventTriggeredIncident = defineLink({
+  apiName: "eventTriggeredIncident",
   one: {
     object: objEventObservation,
     metadata: {
-      apiName: "concernedEntities",
-      displayName: "concernedEntities",
-      pluralDisplayName: "concernedEntities",
+      apiName: "incidents",
+      displayName: "incidents",
+      pluralDisplayName: "incidents",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objDependencyEntity,
-    metadata: {
-      apiName: "event",
-      displayName: "event",
-      pluralDisplayName: "event",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "eventId",
-});
-
-export const linkIncidentTriggeredByEvent = defineLink({
-  apiName: "incidentTriggeredByEvent",
-  one: {
     object: objIncidentRecord,
     metadata: {
-      apiName: "triggeringEvents",
-      displayName: "triggeringEvents",
-      pluralDisplayName: "triggeringEvents",
+      apiName: "triggeringEvent",
+      displayName: "triggeringEvent",
+      pluralDisplayName: "triggeringEvent",
       visibility: "NORMAL",
     },
   },
-  toMany: {
-    object: objEventObservation,
-    metadata: {
-      apiName: "incident",
-      displayName: "incident",
-      pluralDisplayName: "incident",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "incidentId",
+  manyForeignKeyProperty: "observationId",
 });
 
-export const linkLedgerEntryCoversSnapshot = defineLink({
-  apiName: "ledgerEntryCoversSnapshot",
+export const linkLedgerEntryRecordsCycle = defineLink({
+  apiName: "ledgerEntryRecordsCycle",
   one: {
     object: objLedgerEntry,
     metadata: {
-      apiName: "coveredSnapshots",
-      displayName: "coveredSnapshots",
-      pluralDisplayName: "coveredSnapshots",
+      apiName: "snapshots",
+      displayName: "snapshots",
+      pluralDisplayName: "snapshots",
       visibility: "NORMAL",
     },
   },
@@ -338,17 +382,86 @@ export const linkLedgerEntryCoversSnapshot = defineLink({
   manyForeignKeyProperty: "ledgerEntryId",
 });
 
+export const linkWorkspaceSnapshotCapturesEntities = defineLink({
+  apiName: "workspaceSnapshotCapturesEntities",
+  one: {
+    object: objWorkspaceSnapshot,
+    metadata: {
+      apiName: "capturedEntities",
+      displayName: "capturedEntities",
+      pluralDisplayName: "capturedEntities",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objDependencyEntity,
+    metadata: {
+      apiName: "snapshot",
+      displayName: "snapshot",
+      pluralDisplayName: "snapshot",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "snapshotId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "loopInnenObservationToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "loopInnenObservationGovernedRecords",
+      displayName: "loopInnenObservationGovernedRecords",
+      pluralDisplayName: "loopInnenObservationGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objDependencyEntity,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "loopInnenObservationToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "loopInnenObservationDomainItems",
+      displayName: "loopInnenObservationDomainItems",
+      pluralDisplayName: "loopInnenObservationDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objDependencyEntity,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionIngestCorpusObservation = defineCreateObjectAction({
   objectType: objEventObservation,
   apiName: "ingest-corpus-observation",
   displayName: "Ingest Corpus Observation",
-  description: "Creates a new EventObservation record from a parsed corpus file entry, recording the source file and confidence score.",
+  description: "Ingest a new observation from a corpus file, creating an EventObservation record with source provenance and confidence scoring.",
   status: "active",
   parameterConfiguration: {
-    eventId: reqStr(),
+    observationId: reqStr(),
     eventDescription: reqStr(),
-    eventTimestamp: reqTs(),
-    sourceCorpusFile: reqStr(),
+    sourceCorpus: reqStr(),
+    observationDate: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -361,13 +474,13 @@ export const actionRegisterDependencyEntity = defineCreateObjectAction({
   objectType: objDependencyEntity,
   apiName: "register-dependency-entity",
   displayName: "Register Dependency Entity",
-  description: "Registers a new dependency entity node in the graph when it is first referenced by corpus evidence.",
+  description: "Register a new dependency entity into the observation record, establishing its identity and initial scoring parameters.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    entityLabel: reqStr(),
-    entityCategory: reqStr(),
-    firstObserved: reqTs(),
+    entityName: reqStr(),
+    sourceCorpus: reqStr(),
+    criticalityScore: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -379,14 +492,14 @@ export const actionRegisterDependencyEntity = defineCreateObjectAction({
 export const actionFlagIncidentFromEvaluation = defineCreateObjectAction({
   objectType: objIncidentRecord,
   apiName: "flag-incident-from-evaluation",
-  displayName: "Flag Incident from Evaluation",
-  description: "Creates an IncidentRecord when the innen scoring phase detects a criticality, cascade, or cycle anomaly.",
+  displayName: "Flag Incident From Evaluation",
+  description: "Flag an incident based on innen evaluation results, linking the triggering event observation to a new incident record.",
   status: "active",
   parameterConfiguration: {
     incidentId: reqStr(),
-    incidentSeverity: reqStr(),
-    cascadeDepth: reqInt(),
-    detectedAt: reqTs(),
+    incidentSummary: reqStr(),
+    severityLevel: reqStr(),
+    flaggedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -399,13 +512,13 @@ export const actionAppendLedgerEntry = defineCreateObjectAction({
   objectType: objLedgerEntry,
   apiName: "append-ledger-entry",
   displayName: "Append Ledger Entry",
-  description: "Appends a new entry to the evidence ledger after a complete observe-evaluate-decide-act cycle.",
+  description: "Append a new immutable ledger entry recording the results of a loop cycle execution, including validation digest.",
   status: "active",
   parameterConfiguration: {
     ledgerEntryId: reqStr(),
     cycleTimestamp: reqTs(),
-    corporaIngested: reqInt(),
-    entitiesTouched: reqInt(),
+    observationsProcessed: reqInt(),
+    incidentsFlagged: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -418,13 +531,13 @@ export const actionCaptureWorkspaceSnapshot = defineCreateObjectAction({
   objectType: objWorkspaceSnapshot,
   apiName: "capture-workspace-snapshot",
   displayName: "Capture Workspace Snapshot",
-  description: "Records a point-in-time workspace snapshot to support historical slicing and change tracking.",
+  description: "Capture a point-in-time snapshot of the workspace state for historical slicing and change tracking.",
   status: "active",
   parameterConfiguration: {
     snapshotId: reqStr(),
     snapshotDate: reqTs(),
-    snapshotLabel: reqStr(),
-    changeCount: reqInt(),
+    sourceCorpus: reqStr(),
+    entityCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

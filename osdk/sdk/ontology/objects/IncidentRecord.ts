@@ -17,41 +17,40 @@ import type {
 
 export namespace IncidentRecord {
   export type PropertyKeys =
-    | 'cascadeDepth'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'detectedAt'
     | 'egressPermitted'
     | 'executionMode'
+    | 'flaggedAt'
     | 'governanceStatus'
     | 'incidentId'
-    | 'incidentSeverity'
+    | 'incidentSummary'
     | 'isResolved'
+    | 'observationId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'resolvedAt'
+    | 'severityLevel'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly triggeringEvents: EventObservation.ObjectSet;
+    readonly triggeringEvent: $SingleLinkAccessor<EventObservation>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CascadeDepth'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly cascadeDepth: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DetectedAt'
-     */
-    readonly detectedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -67,6 +66,12 @@ export namespace IncidentRecord {
     /**
      *   property status: active
      *
+     *   display name: 'FlaggedAt'
+     */
+    readonly flaggedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
@@ -79,15 +84,45 @@ export namespace IncidentRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IncidentSeverity'
+     *   display name: 'IncidentSummary'
      */
-    readonly incidentSeverity: $PropType['string'] | undefined;
+    readonly incidentSummary: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'IsResolved'
      */
     readonly isResolved: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ObservationId'
+     */
+    readonly observationId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ResolvedAt'
+     */
+    readonly resolvedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SeverityLevel'
+     */
+    readonly severityLevel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +165,7 @@ export interface IncidentRecord extends $ObjectTypeDefinition {
     strictProps: IncidentRecord.StrictProps;
     requiredProps: 'incidentId';
     apiName: 'IncidentRecord';
-    description: 'An anomaly, failure, or notable disruption in the dependency graph, flagged during the evaluate-decide cycle.';
+    description: 'An incident flagged from evaluation of dependency observations, indicating a criticality breach or anomaly.';
     displayName: 'Incident Record';
     icon: {
       type: 'blueprint';
@@ -139,13 +174,13 @@ export interface IncidentRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      triggeringEvents: $ObjectMetadata.Link<EventObservation, true>;
+      triggeringEvent: $ObjectMetadata.Link<EventObservation, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'incidentId';
@@ -154,21 +189,15 @@ export interface IncidentRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CascadeDepth'
+       *   display name: 'CanonicalTargetId'
        */
-      cascadeDepth: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DetectedAt'
-       */
-      detectedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,6 +213,12 @@ export interface IncidentRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'FlaggedAt'
+       */
+      flaggedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
@@ -196,15 +231,45 @@ export interface IncidentRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IncidentSeverity'
+       *   display name: 'IncidentSummary'
        */
-      incidentSeverity: $PropertyDef<'string', 'nullable', 'single'>;
+      incidentSummary: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'IsResolved'
        */
       isResolved: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ObservationId'
+       */
+      observationId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ResolvedAt'
+       */
+      resolvedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SeverityLevel'
+       */
+      severityLevel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

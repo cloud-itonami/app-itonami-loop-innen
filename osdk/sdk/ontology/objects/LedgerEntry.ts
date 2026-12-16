@@ -17,29 +17,31 @@ import type {
 
 export namespace LedgerEntry {
   export type PropertyKeys =
-    | 'corporaIngested'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'cycleTimestamp'
     | 'egressPermitted'
-    | 'entitiesTouched'
     | 'executionMode'
     | 'governanceStatus'
+    | 'incidentsFlagged'
     | 'ledgerEntryId'
-    | 'reportSummary'
+    | 'observationsProcessed'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly coveredSnapshots: WorkspaceSnapshot.ObjectSet;
+    readonly snapshots: WorkspaceSnapshot.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CorporaIngested'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly corporaIngested: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -61,12 +63,6 @@ export namespace LedgerEntry {
     /**
      *   property status: active
      *
-     *   display name: 'EntitiesTouched'
-     */
-    readonly entitiesTouched: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -79,15 +75,33 @@ export namespace LedgerEntry {
     /**
      *   property status: active
      *
+     *   display name: 'IncidentsFlagged'
+     */
+    readonly incidentsFlagged: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'LedgerEntryId'
      */
     readonly ledgerEntryId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'ReportSummary'
+     *   display name: 'ObservationsProcessed'
      */
-    readonly reportSummary: $PropType['string'] | undefined;
+    readonly observationsProcessed: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +144,7 @@ export interface LedgerEntry extends $ObjectTypeDefinition {
     strictProps: LedgerEntry.StrictProps;
     requiredProps: 'ledgerEntryId';
     apiName: 'LedgerEntry';
-    description: 'An append-only record in the loop-innen evidence ledger, capturing one full cycle of observe-evaluate-decide-act-record.';
+    description: 'An append-only ledger line recording evidence of a loop cycle execution, ensuring immutable audit trail.';
     displayName: 'Ledger Entry';
     icon: {
       type: 'blueprint';
@@ -139,13 +153,13 @@ export interface LedgerEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      coveredSnapshots: $ObjectMetadata.Link<WorkspaceSnapshot, true>;
+      snapshots: $ObjectMetadata.Link<WorkspaceSnapshot, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'ledgerEntryId';
@@ -154,9 +168,9 @@ export interface LedgerEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CorporaIngested'
+       *   display name: 'CanonicalTargetId'
        */
-      corporaIngested: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -178,12 +192,6 @@ export interface LedgerEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntitiesTouched'
-       */
-      entitiesTouched: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -196,15 +204,33 @@ export interface LedgerEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'IncidentsFlagged'
+       */
+      incidentsFlagged: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'LedgerEntryId'
        */
       ledgerEntryId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReportSummary'
+       *   display name: 'ObservationsProcessed'
        */
-      reportSummary: $PropertyDef<'string', 'nullable', 'single'>;
+      observationsProcessed: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -18,25 +18,35 @@ import type {
 
 export namespace EventObservation {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'confidenceScore'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'eventDescription'
-    | 'eventId'
-    | 'eventTimestamp'
     | 'executionMode'
     | 'governanceStatus'
-    | 'incidentId'
-    | 'sourceCorpusFile'
+    | 'ingestedAt'
+    | 'observationDate'
+    | 'observationId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sourceCorpus'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly concernedEntities: DependencyEntity.ObjectSet;
-    readonly incident: $SingleLinkAccessor<IncidentRecord>;
+    readonly dependency: $SingleLinkAccessor<DependencyEntity>;
+    readonly incidents: IncidentRecord.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -58,21 +68,15 @@ export namespace EventObservation {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'EventDescription'
      */
     readonly eventDescription: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EventId'
-     */
-    readonly eventId: $PropType['string'];
-    /**
-     *   property status: active
-     *
-     *   display name: 'EventTimestamp'
-     */
-    readonly eventTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -88,15 +92,39 @@ export namespace EventObservation {
     /**
      *   property status: active
      *
-     *   display name: 'IncidentId'
+     *   display name: 'IngestedAt'
      */
-    readonly incidentId: $PropType['string'] | undefined;
+    readonly ingestedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceCorpusFile'
+     *   display name: 'ObservationDate'
      */
-    readonly sourceCorpusFile: $PropType['string'] | undefined;
+    readonly observationDate: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ObservationId'
+     */
+    readonly observationId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceCorpus'
+     */
+    readonly sourceCorpus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,16 +158,16 @@ export interface EventObservation extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'EventObservation';
-  primaryKeyApiName: 'eventId';
+  primaryKeyApiName: 'observationId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: EventObservation.ObjectSet;
     props: EventObservation.Props;
     linksType: EventObservation.Links;
     strictProps: EventObservation.StrictProps;
-    requiredProps: 'eventId';
+    requiredProps: 'observationId';
     apiName: 'EventObservation';
-    description: 'A discrete event or occurrence captured from the observation corpora, representing a moment in the dependency history.';
+    description: 'A single observed event extracted from a corpus, representing a point-in-time occurrence in the dependency history.';
     displayName: 'Event Observation';
     icon: {
       type: 'blueprint';
@@ -148,19 +176,25 @@ export interface EventObservation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      concernedEntities: $ObjectMetadata.Link<DependencyEntity, true>;
-      incident: $ObjectMetadata.Link<IncidentRecord, false>;
+      dependency: $ObjectMetadata.Link<DependencyEntity, false>;
+      incidents: $ObjectMetadata.Link<IncidentRecord, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'eventId';
+    primaryKeyApiName: 'observationId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -182,21 +216,15 @@ export interface EventObservation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'EventDescription'
        */
       eventDescription: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EventId'
-       */
-      eventId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EventTimestamp'
-       */
-      eventTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -212,15 +240,39 @@ export interface EventObservation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IncidentId'
+       *   display name: 'IngestedAt'
        */
-      incidentId: $PropertyDef<'string', 'nullable', 'single'>;
+      ingestedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceCorpusFile'
+       *   display name: 'ObservationDate'
        */
-      sourceCorpusFile: $PropertyDef<'string', 'nullable', 'single'>;
+      observationDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ObservationId'
+       */
+      observationId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceCorpus'
+       */
+      sourceCorpus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -236,7 +288,7 @@ export interface EventObservation extends $ObjectTypeDefinition {
     };
     rid: 'ri.EventObservation';
     status: 'ACTIVE';
-    titleProperty: 'eventId';
+    titleProperty: 'observationId';
     type: 'object';
     visibility: undefined;
   };
@@ -246,7 +298,7 @@ export const EventObservation = {
   type: 'object',
   apiName: 'EventObservation',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'eventId',
+  primaryKeyApiName: 'observationId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.EventObservation',

@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { LedgerEntry } from './LedgerEntry.js';
+import type { DependencyEntity } from './DependencyEntity.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +18,35 @@ import type {
 
 export namespace WorkspaceSnapshot {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'changeCount'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityCount'
     | 'executionMode'
     | 'governanceStatus'
     | 'isBaseline'
     | 'ledgerEntryId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'snapshotDate'
     | 'snapshotId'
-    | 'snapshotLabel'
+    | 'sourceCorpus'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly capturedEntities: DependencyEntity.ObjectSet;
     readonly ledgerEntry: $SingleLinkAccessor<LedgerEntry>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -53,6 +65,12 @@ export namespace WorkspaceSnapshot {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityCount'
+     */
+    readonly entityCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -80,6 +98,18 @@ export namespace WorkspaceSnapshot {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'SnapshotDate'
      */
     readonly snapshotDate: $PropType['timestamp'] | undefined;
@@ -92,9 +122,9 @@ export namespace WorkspaceSnapshot {
     /**
      *   property status: active
      *
-     *   display name: 'SnapshotLabel'
+     *   display name: 'SourceCorpus'
      */
-    readonly snapshotLabel: $PropType['string'] | undefined;
+    readonly sourceCorpus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +167,7 @@ export interface WorkspaceSnapshot extends $ObjectTypeDefinition {
     strictProps: WorkspaceSnapshot.StrictProps;
     requiredProps: 'snapshotId';
     apiName: 'WorkspaceSnapshot';
-    description: 'A point-in-time capture of the workspace state, used to track changes across observation cycles and support historical slicing.';
+    description: 'A point-in-time capture of the workspace state, used to track changes and enable historical slicing.';
     displayName: 'Workspace Snapshot';
     icon: {
       type: 'blueprint';
@@ -146,18 +176,25 @@ export interface WorkspaceSnapshot extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      capturedEntities: $ObjectMetadata.Link<DependencyEntity, true>;
       ledgerEntry: $ObjectMetadata.Link<LedgerEntry, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'snapshotId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -176,6 +213,12 @@ export interface WorkspaceSnapshot extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityCount'
+       */
+      entityCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,6 +246,18 @@ export interface WorkspaceSnapshot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'SnapshotDate'
        */
       snapshotDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
@@ -215,9 +270,9 @@ export interface WorkspaceSnapshot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SnapshotLabel'
+       *   display name: 'SourceCorpus'
        */
-      snapshotLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      sourceCorpus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
