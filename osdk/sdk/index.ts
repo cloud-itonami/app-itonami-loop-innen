@@ -14,8 +14,10 @@ export {
   ContractRecord,
   DependencyEntity,
   EventObservation,
+  RepositoryAnchor,
   IncidentRecord,
   LedgerEntry,
+  SekaiShushuDomain,
   WorkspaceSnapshot,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';

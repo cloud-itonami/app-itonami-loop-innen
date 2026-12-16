@@ -11,11 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerDependencyEntity {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    contractId: {
-      displayName: 'ContractId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
+    };
+    cascadeDepth: {
+      displayName: 'CascadeDepth';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
+    concentrationRatio: {
+      displayName: 'ConcentrationRatio';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -23,17 +35,17 @@ export namespace registerDependencyEntity {
       nullable: false;
       type: 'timestamp';
     };
+    criticalityScore: {
+      displayName: 'CriticalityScore';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
+    };
     egressPermitted: {
       displayName: 'EgressPermitted';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
-    };
-    entityCategory: {
-      displayName: 'EntityCategory';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     entityId: {
       displayName: 'EntityId';
@@ -41,16 +53,10 @@ export namespace registerDependencyEntity {
       nullable: false;
       type: 'string';
     };
-    entityLabel: {
-      displayName: 'EntityLabel';
+    entityName: {
+      displayName: 'EntityName';
       multiplicity: false;
       nullable: false;
-      type: 'string';
-    };
-    eventId: {
-      displayName: 'EventId';
-      multiplicity: false;
-      nullable: true;
       type: 'string';
     };
     executionMode: {
@@ -59,23 +65,41 @@ export namespace registerDependencyEntity {
       nullable: false;
       type: 'string';
     };
-    firstObserved: {
-      displayName: 'FirstObserved';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    observationCount: {
-      displayName: 'ObservationCount';
+    hasCycle: {
+      displayName: 'HasCycle';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    snapshotId: {
+      displayName: 'SnapshotId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceCorpus: {
+      displayName: 'SourceCorpus';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,30 +116,38 @@ export namespace registerDependencyEntity {
   };
 
   /**
-   * Registers a new dependency entity node in the graph when it is first referenced by corpus evidence.
+   * Register a new dependency entity into the observation record, establishing its identity and initial scoring parameters.
    */
   export interface Params {
-    readonly contractId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly cascadeDepth?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly concentrationRatio?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+    readonly criticalityScore: ActionParam.PrimitiveType<'double'>;
 
-    readonly entityCategory: ActionParam.PrimitiveType<'string'>;
+    readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
-    readonly entityLabel: ActionParam.PrimitiveType<'string'>;
-
-    readonly eventId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly entityName: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly firstObserved: ActionParam.PrimitiveType<'timestamp'>;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly observationCount?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly hasCycle?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly snapshotId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sourceCorpus: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +157,7 @@ export namespace registerDependencyEntity {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Registers a new dependency entity node in the graph when it is first referenced by corpus evidence.
+     * Register a new dependency entity into the observation record, establishing its identity and initial scoring parameters.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerDependencyEntity.Params,
@@ -140,30 +172,34 @@ export namespace registerDependencyEntity {
 }
 
 /**
- * Registers a new dependency entity node in the graph when it is first referenced by corpus evidence.
+ * Register a new dependency entity into the observation record, establishing its identity and initial scoring parameters.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [contractId]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"integer">} [cascadeDepth]
+ * @param {ActionParam.PrimitiveType<"double">} [concentrationRatio]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"double">} criticalityScore
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} entityCategory
  * @param {ActionParam.PrimitiveType<"string">} entityId
- * @param {ActionParam.PrimitiveType<"string">} entityLabel
- * @param {ActionParam.PrimitiveType<"string">} [eventId]
+ * @param {ActionParam.PrimitiveType<"string">} entityName
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"timestamp">} firstObserved
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"integer">} [observationCount]
+ * @param {ActionParam.PrimitiveType<"boolean">} [hasCycle]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [snapshotId]
+ * @param {ActionParam.PrimitiveType<"string">} sourceCorpus
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerDependencyEntity extends ActionDefinition<registerDependencyEntity.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerDependencyEntity';
-    description: 'Registers a new dependency entity node in the graph when it is first referenced by corpus evidence.';
+    description: 'Register a new dependency entity into the observation record, establishing its identity and initial scoring parameters.';
     displayName: 'Register Dependency Entity';
     modifiedEntities: {
       DependencyEntity: {

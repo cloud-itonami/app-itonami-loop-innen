@@ -18,21 +18,24 @@ import type {
 export namespace ContractRecord {
   export type PropertyKeys =
     | 'bindingStrength'
+    | 'canonicalTargetId'
     | 'contractId'
-    | 'contractSummary'
+    | 'contractTitle'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isVerified'
-    | 'sourceCorpusDate'
+    | 'isEnforceable'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'signedAt'
+    | 'sourceCorpus'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly entity: $SingleLinkAccessor<DependencyEntity>;
-    readonly involvedEntities: DependencyEntity.ObjectSet;
+    readonly dependency: $SingleLinkAccessor<DependencyEntity>;
   }
 
   export interface Props {
@@ -45,15 +48,21 @@ export namespace ContractRecord {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ContractId'
      */
     readonly contractId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'ContractSummary'
+     *   display name: 'ContractTitle'
      */
-    readonly contractSummary: $PropType['string'] | undefined;
+    readonly contractTitle: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -87,15 +96,33 @@ export namespace ContractRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsVerified'
+     *   display name: 'IsEnforceable'
      */
-    readonly isVerified: $PropType['boolean'] | undefined;
+    readonly isEnforceable: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceCorpusDate'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly sourceCorpusDate: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SignedAt'
+     */
+    readonly signedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceCorpus'
+     */
+    readonly sourceCorpus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -138,7 +165,7 @@ export interface ContractRecord extends $ObjectTypeDefinition {
     strictProps: ContractRecord.StrictProps;
     requiredProps: 'contractId';
     apiName: 'ContractRecord';
-    description: 'A formal or informal agreement, obligation, or binding relationship between two dependency entities, sourced from corpus evidence.';
+    description: 'A record of a contractual or formal agreement between dependency entities, tracked as evidence in the observation loop.';
     displayName: 'Contract Record';
     icon: {
       type: 'blueprint';
@@ -147,14 +174,13 @@ export interface ContractRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      entity: $ObjectMetadata.Link<DependencyEntity, false>;
-      involvedEntities: $ObjectMetadata.Link<DependencyEntity, true>;
+      dependency: $ObjectMetadata.Link<DependencyEntity, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'contractId';
@@ -169,15 +195,21 @@ export interface ContractRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ContractId'
        */
       contractId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ContractSummary'
+       *   display name: 'ContractTitle'
        */
-      contractSummary: $PropertyDef<'string', 'nullable', 'single'>;
+      contractTitle: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -211,15 +243,33 @@ export interface ContractRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsVerified'
+       *   display name: 'IsEnforceable'
        */
-      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isEnforceable: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceCorpusDate'
+       *   display name: 'OntologyVerificationState'
        */
-      sourceCorpusDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SignedAt'
+       */
+      signedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceCorpus'
+       */
+      sourceCorpus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -11,10 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace captureWorkspaceSnapshot {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     changeCount: {
       displayName: 'ChangeCount';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'integer';
     };
     createdAt: {
@@ -28,6 +34,12 @@ export namespace captureWorkspaceSnapshot {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityCount: {
+      displayName: 'EntityCount';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -53,6 +65,18 @@ export namespace captureWorkspaceSnapshot {
       nullable: true;
       type: 'string';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     snapshotDate: {
       displayName: 'SnapshotDate';
       multiplicity: false;
@@ -65,8 +89,8 @@ export namespace captureWorkspaceSnapshot {
       nullable: false;
       type: 'string';
     };
-    snapshotLabel: {
-      displayName: 'SnapshotLabel';
+    sourceCorpus: {
+      displayName: 'SourceCorpus';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,14 +110,18 @@ export namespace captureWorkspaceSnapshot {
   };
 
   /**
-   * Records a point-in-time workspace snapshot to support historical slicing and change tracking.
+   * Capture a point-in-time snapshot of the workspace state for historical slicing and change tracking.
    */
   export interface Params {
-    readonly changeCount: ActionParam.PrimitiveType<'integer'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly changeCount?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityCount: ActionParam.PrimitiveType<'integer'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
@@ -103,11 +131,15 @@ export namespace captureWorkspaceSnapshot {
 
     readonly ledgerEntryId?: ActionParam.PrimitiveType<'string'> | null;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly snapshotDate: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly snapshotId: ActionParam.PrimitiveType<'string'>;
 
-    readonly snapshotLabel: ActionParam.PrimitiveType<'string'>;
+    readonly sourceCorpus: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace captureWorkspaceSnapshot {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Records a point-in-time workspace snapshot to support historical slicing and change tracking.
+     * Capture a point-in-time snapshot of the workspace state for historical slicing and change tracking.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: captureWorkspaceSnapshot.Params,
@@ -132,29 +164,33 @@ export namespace captureWorkspaceSnapshot {
 }
 
 /**
- * Records a point-in-time workspace snapshot to support historical slicing and change tracking.
+ * Capture a point-in-time snapshot of the workspace state for historical slicing and change tracking.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} changeCount
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"integer">} [changeCount]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"integer">} entityCount
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isBaseline]
  * @param {ActionParam.PrimitiveType<"string">} [ledgerEntryId]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} snapshotDate
  * @param {ActionParam.PrimitiveType<"string">} snapshotId
- * @param {ActionParam.PrimitiveType<"string">} snapshotLabel
+ * @param {ActionParam.PrimitiveType<"string">} sourceCorpus
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface captureWorkspaceSnapshot extends ActionDefinition<captureWorkspaceSnapshot.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'captureWorkspaceSnapshot';
-    description: 'Records a point-in-time workspace snapshot to support historical slicing and change tracking.';
+    description: 'Capture a point-in-time snapshot of the workspace state for historical slicing and change tracking.';
     displayName: 'Capture Workspace Snapshot';
     modifiedEntities: {
       WorkspaceSnapshot: {

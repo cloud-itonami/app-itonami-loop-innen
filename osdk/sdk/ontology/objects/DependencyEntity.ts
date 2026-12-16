@@ -3,6 +3,9 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ContractRecord } from './ContractRecord.js';
 import type { EventObservation } from './EventObservation.js';
+import type { WorkspaceSnapshot } from './WorkspaceSnapshot.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,33 +21,51 @@ import type {
 
 export namespace DependencyEntity {
   export type PropertyKeys =
-    | 'contractId'
+    | 'canonicalTargetId'
+    | 'cascadeDepth'
+    | 'concentrationRatio'
     | 'createdAt'
+    | 'criticalityScore'
     | 'egressPermitted'
-    | 'entityCategory'
     | 'entityId'
-    | 'entityLabel'
-    | 'eventId'
+    | 'entityName'
     | 'executionMode'
-    | 'firstObserved'
     | 'governanceStatus'
-    | 'observationCount'
+    | 'hasCycle'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'snapshotId'
+    | 'sourceCorpus'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly contract: $SingleLinkAccessor<ContractRecord>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
     readonly contracts: ContractRecord.ObjectSet;
-    readonly event: $SingleLinkAccessor<EventObservation>;
+    readonly observations: EventObservation.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly snapshot: $SingleLinkAccessor<WorkspaceSnapshot>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ContractId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly contractId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CascadeDepth'
+     */
+    readonly cascadeDepth: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConcentrationRatio'
+     */
+    readonly concentrationRatio: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -54,15 +75,15 @@ export namespace DependencyEntity {
     /**
      *   property status: active
      *
-     *   display name: 'EgressPermitted'
+     *   display name: 'CriticalityScore'
      */
-    readonly egressPermitted: $PropType['boolean'] | undefined;
+    readonly criticalityScore: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'EntityCategory'
+     *   display name: 'EgressPermitted'
      */
-    readonly entityCategory: $PropType['string'] | undefined;
+    readonly egressPermitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -72,15 +93,9 @@ export namespace DependencyEntity {
     /**
      *   property status: active
      *
-     *   display name: 'EntityLabel'
+     *   display name: 'EntityName'
      */
-    readonly entityLabel: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EventId'
-     */
-    readonly eventId: $PropType['string'] | undefined;
+    readonly entityName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -90,21 +105,39 @@ export namespace DependencyEntity {
     /**
      *   property status: active
      *
-     *   display name: 'FirstObserved'
-     */
-    readonly firstObserved: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ObservationCount'
+     *   display name: 'HasCycle'
      */
-    readonly observationCount: $PropType['integer'] | undefined;
+    readonly hasCycle: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SnapshotId'
+     */
+    readonly snapshotId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceCorpus'
+     */
+    readonly sourceCorpus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -147,7 +180,7 @@ export interface DependencyEntity extends $ObjectTypeDefinition {
     strictProps: DependencyEntity.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DependencyEntity';
-    description: 'A node in the sourced dependency graph representing an entity whose contracts and events are tracked over historical time.';
+    description: 'A sourced record of a dependency observed over human history, scored by innen for criticality, cascade, concentration, and cycles.';
     displayName: 'Dependency Entity';
     icon: {
       type: 'blueprint';
@@ -156,15 +189,17 @@ export interface DependencyEntity extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      contract: $ObjectMetadata.Link<ContractRecord, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
       contracts: $ObjectMetadata.Link<ContractRecord, true>;
-      event: $ObjectMetadata.Link<EventObservation, false>;
+      observations: $ObjectMetadata.Link<EventObservation, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      snapshot: $ObjectMetadata.Link<WorkspaceSnapshot, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -173,9 +208,21 @@ export interface DependencyEntity extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ContractId'
+       *   display name: 'CanonicalTargetId'
        */
-      contractId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CascadeDepth'
+       */
+      cascadeDepth: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConcentrationRatio'
+       */
+      concentrationRatio: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,15 +232,15 @@ export interface DependencyEntity extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EgressPermitted'
+       *   display name: 'CriticalityScore'
        */
-      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      criticalityScore: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EntityCategory'
+       *   display name: 'EgressPermitted'
        */
-      entityCategory: $PropertyDef<'string', 'nullable', 'single'>;
+      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,15 +250,9 @@ export interface DependencyEntity extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityLabel'
+       *   display name: 'EntityName'
        */
-      entityLabel: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EventId'
-       */
-      eventId: $PropertyDef<'string', 'nullable', 'single'>;
+      entityName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -221,21 +262,39 @@ export interface DependencyEntity extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FirstObserved'
-       */
-      firstObserved: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ObservationCount'
+       *   display name: 'HasCycle'
        */
-      observationCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      hasCycle: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SnapshotId'
+       */
+      snapshotId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceCorpus'
+       */
+      sourceCorpus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

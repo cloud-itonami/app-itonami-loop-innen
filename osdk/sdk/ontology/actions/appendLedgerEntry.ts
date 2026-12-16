@@ -11,11 +11,11 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace appendLedgerEntry {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    corporaIngested: {
-      displayName: 'CorporaIngested';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -35,12 +35,6 @@ export namespace appendLedgerEntry {
       nullable: false;
       type: 'boolean';
     };
-    entitiesTouched: {
-      displayName: 'EntitiesTouched';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -53,14 +47,32 @@ export namespace appendLedgerEntry {
       nullable: false;
       type: 'string';
     };
+    incidentsFlagged: {
+      displayName: 'IncidentsFlagged';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
     ledgerEntryId: {
       displayName: 'LedgerEntryId';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    reportSummary: {
-      displayName: 'ReportSummary';
+    observationsProcessed: {
+      displayName: 'ObservationsProcessed';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -80,10 +92,10 @@ export namespace appendLedgerEntry {
   };
 
   /**
-   * Appends a new entry to the evidence ledger after a complete observe-evaluate-decide-act cycle.
+   * Append a new immutable ledger entry recording the results of a loop cycle execution, including validation digest.
    */
   export interface Params {
-    readonly corporaIngested: ActionParam.PrimitiveType<'integer'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -91,15 +103,19 @@ export namespace appendLedgerEntry {
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly entitiesTouched: ActionParam.PrimitiveType<'integer'>;
-
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
+    readonly incidentsFlagged: ActionParam.PrimitiveType<'integer'>;
+
     readonly ledgerEntryId: ActionParam.PrimitiveType<'string'>;
 
-    readonly reportSummary?: ActionParam.PrimitiveType<'string'> | null;
+    readonly observationsProcessed: ActionParam.PrimitiveType<'integer'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +125,7 @@ export namespace appendLedgerEntry {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Appends a new entry to the evidence ledger after a complete observe-evaluate-decide-act cycle.
+     * Append a new immutable ledger entry recording the results of a loop cycle execution, including validation digest.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: appendLedgerEntry.Params,
@@ -124,28 +140,30 @@ export namespace appendLedgerEntry {
 }
 
 /**
- * Appends a new entry to the evidence ledger after a complete observe-evaluate-decide-act cycle.
+ * Append a new immutable ledger entry recording the results of a loop cycle execution, including validation digest.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} corporaIngested
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"timestamp">} cycleTimestamp
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"integer">} entitiesTouched
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"integer">} incidentsFlagged
  * @param {ActionParam.PrimitiveType<"string">} ledgerEntryId
- * @param {ActionParam.PrimitiveType<"string">} [reportSummary]
+ * @param {ActionParam.PrimitiveType<"integer">} observationsProcessed
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface appendLedgerEntry extends ActionDefinition<appendLedgerEntry.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'appendLedgerEntry';
-    description: 'Appends a new entry to the evidence ledger after a complete observe-evaluate-decide-act cycle.';
+    description: 'Append a new immutable ledger entry recording the results of a loop cycle execution, including validation digest.';
     displayName: 'Append Ledger Entry';
     modifiedEntities: {
       LedgerEntry: {
